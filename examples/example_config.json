@@ -1,0 +1,19 @@
+{
+  "metalabels": [
+    "STYLE",
+    "LINT",
+    "DOCS"
+  ],
+  "state": "EXPANDED",
+  "sc_uri": "https://github.com/magenticmarketactualskill/meta_manager-source_code.git",
+  "tool_uris": [
+    {
+      "prefix": "style",
+      "uri": "https://github.com/magenticmarketactualskill/meta_manager-tool-styler.git"
+    },
+    {
+      "prefix": "lint",
+      "uri": "https://github.com/magenticmarketactualskill/meta_manager-tool-linter.git"
+    }
+  ]
+}

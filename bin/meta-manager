@@ -1,0 +1,77 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'thor'
+require_relative '../lib/meta_manager'
+
+module MetaManager
+  class CLI < Thor
+    desc "expand", "Expand metadata from contracted to distributed state"
+    long_desc <<-LONGDESC
+      The expand command moves all metadata files from the centralized 
+      .meta-manager/mirror directory to distributed .meta-manager directories 
+      throughout the repository, placing metadata near the files they describe.
+      
+      This command can only be run when the repository is in CONTRACTED state.
+    LONGDESC
+    def expand
+      MetaManager::Expander.new.execute
+      puts "✓ Repository expanded successfully"
+    rescue => e
+      puts "✗ Error: #{e.message}"
+      exit 1
+    end
+
+    desc "contract", "Contract metadata from distributed to centralized state"
+    long_desc <<-LONGDESC
+      The contract command moves all metadata files from distributed 
+      .meta-manager directories throughout the repository to a centralized 
+      .meta-manager/mirror directory.
+      
+      This command can only be run when the repository is in EXPANDED state.
+    LONGDESC
+    def contract
+      MetaManager::Contractor.new.execute
+      puts "✓ Repository contracted successfully"
+    rescue => e
+      puts "✗ Error: #{e.message}"
+      exit 1
+    end
+
+    desc "status", "Show current repository state"
+    def status
+      config = MetaManager::Config.load
+      puts "Current state: #{config.state}"
+      puts "Source URI: #{config.sc_uri}"
+      puts "Tool prefixes: #{config.tool_prefixes.join(', ')}"
+    rescue => e
+      puts "✗ Error: #{e.message}"
+      exit 1
+    end
+
+    desc "init", "Initialize meta-manager configuration"
+    option :sc_uri, required: true, desc: "Source code repository URI"
+    option :tool_prefix, required: true, desc: "Tool prefix (e.g., 'style')"
+    option :tool_uri, required: true, desc: "Tool repository URI"
+    def init
+      MetaManager::Config.initialize_config(
+        sc_uri: options[:sc_uri],
+        tool_prefix: options[:tool_prefix],
+        tool_uri: options[:tool_uri]
+      )
+      puts "✓ meta-manager initialized successfully"
+      puts "  Configuration created at .meta-manager/config.json"
+      puts "  Initial state: EXPANDED"
+    rescue => e
+      puts "✗ Error: #{e.message}"
+      exit 1
+    end
+
+    desc "version", "Show meta-manager version"
+    def version
+      puts "meta-manager version #{MetaManager::VERSION}"
+    end
+  end
+end
+
+MetaManager::CLI.start(ARGV)
